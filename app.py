@@ -9,7 +9,7 @@ relational schema in schema.sql.
 
 Demo dataset: synthetic but realistic and deterministically seeded —
 a beverage & snacks distributor selling to 600 outlets across
-6 Egyptian territories, Jan 2025 – Dec 2026.
+6 French regions, Jan 2025 – Dec 2026. Amounts in EUR.
 
 Run:      python3 app.py             -> http://localhost:8000
 Check:    python3 app.py --check     -> build DB, render all 13 pages
@@ -30,51 +30,53 @@ DB_PATH = HERE / "velora.db"
 YEAR, PREV_YEAR = "2026", "2025"
 
 TERRITORIES = [  # name, manager, sales weight, outlet count
-    ("Cairo", "Karim Adel", 1.18, 135),
-    ("Delta", "Mona Sherif", 1.08, 120),
-    ("Alexandria", "Omar Fathy", 1.02, 110),
-    ("Giza", "Sara Nabil", 0.96, 100),
-    ("Canal", "Tarek Aziz", 0.82, 85),
-    ("Upper Egypt", "Hoda Kamal", 0.78, 80),
+    ("Île-de-France", "Camille Moreau", 1.18, 135),
+    ("Auvergne-Rhône-Alpes", "Julien Fabre", 1.08, 120),
+    ("Provence-Alpes-Côte d'Azur", "Sofia Benali", 1.02, 110),
+    ("Occitanie", "Lucas Meyer", 0.96, 100),
+    ("Hauts-de-France", "Emma Leroy", 0.82, 85),
+    ("Nouvelle-Aquitaine", "Hugo Petit", 0.78, 80),
 ]
-CATEGORIES = [  # name, sales weight, avg case price EGP, cost ratio
-    ("Soft Drinks", 0.30, 520, 0.62),
-    ("Juices", 0.20, 610, 0.64),
-    ("Energy Drinks", 0.10, 980, 0.58),
-    ("Bottled Water", 0.16, 380, 0.55),
-    ("Snacks", 0.14, 740, 0.66),
-    ("Biscuits", 0.10, 560, 0.63),
+CATEGORIES = [  # name, sales weight, avg case price EUR, cost ratio
+    ("Soft Drinks", 0.30, 18, 0.62),
+    ("Juices", 0.20, 21, 0.64),
+    ("Energy Drinks", 0.10, 34, 0.58),
+    ("Bottled Water", 0.16, 9, 0.55),
+    ("Snacks", 0.14, 26, 0.66),
+    ("Biscuits", 0.10, 19, 0.63),
 ]
 BRANDS = {
     "Soft Drinks": ["Zest Cola", "Zest Lemon", "Fizz Orange", "Fizz Berry",
                     "Cola Zero", "Tonic Gold", "Soda Mint", "Ginger Ale"],
-    "Juices": ["Nile Mango", "Nile Guava", "Nile Orange", "Nile Apple",
-               "Nile Cocktail", "Nile Pomegranate", "Nile Peach", "Nile Pineapple"],
+    "Juices": ["Verger Pomme", "Verger Orange", "Verger Mangue", "Verger Abricot",
+               "Verger Pêche", "Verger Ananas", "Verger Raisin", "Verger Cocktail"],
     "Energy Drinks": ["Volt Max", "Volt Zero", "Volt Berry", "Volt Citrus",
                       "Rush Pro", "Rush Night", "Rush Sport", "Rush Mini"],
-    "Bottled Water": ["Safaa Still", "Safaa Sparkling", "Safaa Sport", "Safaa Family",
+    "Bottled Water": ["Claire Still", "Claire Sparkling", "Claire Sport", "Claire Family",
                       "Aqua Pure", "Aqua Kids", "Aqua Glass", "Aqua Gallon"],
     "Snacks": ["Crunch Salt", "Crunch Cheese", "Crunch Chili", "Crunch BBQ",
                "Nacho Wave", "Potato Gold", "Corn Puffs", "Mixed Nuts"],
-    "Biscuits": ["Dalia Butter", "Dalia Chocolate", "Dalia Vanilla", "Dalia Dates",
+    "Biscuits": ["Maison Butter", "Maison Chocolate", "Maison Vanilla", "Maison Fig",
                  "Tea Time", "Oat Crunch", "Cream Sandwich", "Digestive Plus"],
 }
 REP_NAMES = [
-    "Yasmin Lotfy", "Laila Osman", "Ziad Helmy", "Marwa Said",
-    "Salma Naguib", "Nada Sobhy", "Mina Wahba", "Heba Mansour",
-    "Tarek Zaki", "Rania Adel", "Ahmed Samy", "Dina Khalil",
-    "Karim Nasser", "Nour El Din", "Hassan Ali", "Fatma Zahra",
-    "Omar Sherif", "Mariam Adel", "Youssef Kamal", "Aya Mostafa",
-    "Amr Khalil", "Reem Hassan", "Sherif Adel", "Hana Samir",
+    "Léa Fontaine", "Nathan Girard", "Chloé Marchand", "Louis Perrin",
+    "Jade Rousseau", "Raphaël Blanc", "Manon Chevalier", "Théo Lambert",
+    "Inès Barbier", "Paul Renard", "Zoé Faure", "Arthur Colin",
+    "Anna Vidal", "Jules Carpentier", "Mia Sanchez", "Ethan Roy",
+    "Lina Morel", "Noah Guerin", "Eva Muller", "Adam Henry",
+    "Rose Perez", "Maël Lucas", "Alice Brun", "Gabin Andre",
 ]
 OUTLET_TYPES = [("Supermarket", 0.22, 1.7), ("Convenience", 0.34, 0.85),
-                ("Café", 0.18, 0.65), ("Kiosk", 0.16, 0.45),
+                ("Café", 0.18, 0.65), ("Bakery", 0.16, 0.45),
                 ("Restaurant", 0.10, 0.95)]
-NAME_A = ["Nile", "Sun", "Star", "City", "Palm", "Royal", "Golden", "Metro",
-          "Fresh", "El Noor", "El Safa", "El Amal", "Family", "Express", "Central"]
-NAME_B = ["Mart", "Market", "Store", "Shop", "Corner", "Point", "Hub", "Gate"]
+NAME_A = ["Soleil", "République", "Gare", "Marché", "Village", "Central",
+          "Familial", "Express", "Saint-Pierre", "Beaujour", "Rive Gauche",
+          "Bellevue", "Montmartre", "Provence", "Atlantique"]
+NAME_B = ["Market", "Alimentation", "Épicerie", "Proxi", "Supérette",
+          "Corner", "Point", "Hub"]
 SEASON = [0.94, 0.92, 0.93, 0.94, 0.96, 0.99, 1.02, 1.03, 1.01, 1.04, 1.09, 1.14]
-SCALE = 1.26  # global volume calibration (Dec 2026 ≈ EGP 105M)
+SCALE = 1.26  # global volume calibration (Dec 2026 ≈ €3.6M net sales)
 
 
 def weighted(rng, items, weights):
@@ -168,7 +170,7 @@ def seed_database(conn: sqlite3.Connection) -> dict:
                 n_orders = int(expected) + (1 if rng.random() < expected % 1 else 0)
                 for _ in range(n_orders):
                     order_id += 1
-                    channel = weighted(rng, ["Rep visit", "Phone", "WhatsApp", "Distributor"],
+                    channel = weighted(rng, ["Rep visit", "Phone", "Online", "Distributor"],
                                        [0.55, 0.18, 0.17, 0.10])
                     status = weighted(rng, ["Delivered", "Partial", "Returned"],
                                       [0.92, 0.06, 0.02])
@@ -316,13 +318,13 @@ PERIODS = {
 
 
 # ------------------------------------------------------------- formatting ----
-def egp(v) -> str:
+def eur(v) -> str:
     v = v or 0
     if abs(v) >= 1_000_000:
-        return f"EGP {v / 1_000_000:.1f}M"
+        return f"€{v / 1_000_000:.1f}M"
     if abs(v) >= 1_000:
-        return f"EGP {v / 1_000:.0f}K"
-    return f"EGP {v:.0f}"
+        return f"€{v / 1_000:.0f}K"
+    return f"€{v:.0f}"
 
 
 def num(v) -> str:
@@ -382,7 +384,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-def line_chart(series, fmt=egp, w=560, h=290) -> str:
+def line_chart(series, fmt=eur, w=560, h=290) -> str:
     """series: [(label, color, [12 values], dashed)]"""
     pad_l, pad_r, pad_t, pad_b = 58, 14, 14, 30
     all_vals = [v or 0 for _, _, vals, _ in series for v in vals]
@@ -452,7 +454,7 @@ def kpi_row(cards) -> str:
             f'margin-top:14px">{"".join(out)}</div>')
 
 
-def bars_card(title, rows, fmt=egp) -> str:
+def bars_card(title, rows, fmt=eur) -> str:
     """rows: [(label, value)]"""
     mx = max((v for _, v in rows), default=1) or 1
     body = "".join(
@@ -603,18 +605,18 @@ def _hero(ctx, headline=None):
     return hero_row(
         f'{h["territories_on_target"]} of {h["territories_total"]} territories on target',
         headline,
-        f'{egp(abs(gap))} {"above" if gap >= 0 else "below"} plan',
+        f'{eur(abs(gap))} {"above" if gap >= 0 else "below"} plan',
         f'{h["alert_products"]} products have too little or too much stock',
         pct_att,
-        "Net sales against target", egp(h["revenue"]),
-        f'Target {egp(h["target"])}',
+        "Net sales against target", eur(h["revenue"]),
+        f'Target {eur(h["target"])}',
         f'Growth on last year <b>{delta_pct(k["revenue"], k["revenue_prev"]):+.1f}%</b>')
 
 
 def _overview_kpis(ctx):
     k, m = ctx["kpis"], ctx["monthly_kpis"]
     return kpi_row([
-        ("Net sales", egp(k["revenue"]),
+        ("Net sales", eur(k["revenue"]),
          chip(delta_pct(k["revenue"], k["revenue_prev"])),
          [r["revenue"] for r in m]),
         ("Cases sold", num(k["units"]),
@@ -645,7 +647,7 @@ def _sales_chart(ctx, title="Monthly sales against last year and target"):
 def _rep_table(ctx, title="Sales reps", limit=9):
     rows = ctx["q"]("rep_leaderboard")[:limit]
     leader = rows[0] if rows else None
-    body = [[html.escape(r["name"]), egp(r["revenue"]),
+    body = [[html.escape(r["name"]), eur(r["revenue"]),
              progress(r["target_pct"]), pct(r["target_pct"])] for r in rows]
     subtitle = (f'{html.escape(leader["name"])} leads at {leader["target_pct"]:.1f}%'
                 if leader else "")
@@ -689,16 +691,16 @@ def page_sales(ctx):
     s = ctx["q"]("sales_kpis")[0]
     k = ctx["kpis"]
     kpis = kpi_row([
-        ("Net sales", egp(k["revenue"]),
+        ("Net sales", eur(k["revenue"]),
          chip(delta_pct(k["revenue"], k["revenue_prev"])), None),
         ("Orders", num(s["orders"]),
          chip(delta_pct(s["orders"], s["orders_prev"])), None),
-        ("Avg. order", egp(s["avg_order"]), chip(0), None),
+        ("Avg. order", eur(s["avg_order"]), chip(0), None),
         ("Avg. discount", pct(s["discount_pct"]), chip(0, " pts"), None),
         ("Returns", pct(s["return_rate"]), chip(0, " pts", invert=True), None),
     ])
     channels = [(r["name"], r["revenue"]) for r in ctx["q"]("sales_by_channel")]
-    products = [[html.escape(r["name"]), r["category"], egp(r["revenue"]),
+    products = [[html.escape(r["name"]), r["category"], eur(r["revenue"]),
                  num(r["units"]), pct(r["margin"])]
                 for r in ctx["q"]("top_products")]
     return (_hero(ctx) + kpis + '<div class="grid row-2">' + _sales_chart(ctx)
@@ -711,7 +713,7 @@ def page_sales(ctx):
 def page_territories(ctx):
     rows = ctx["q"]("territory_table")
     terr = [(r["name"], r["revenue"]) for r in rows]
-    body = [[html.escape(r["name"]), html.escape(r["manager"]), egp(r["revenue"]),
+    body = [[html.escape(r["name"]), html.escape(r["manager"]), eur(r["revenue"]),
              progress(r["target_pct"]), pct(r["target_pct"]),
              f'{r["growth"]:+.1f}%', pct(r["share"]), r["outlets"], pct(r["coverage"])]
             for r in rows]
@@ -737,7 +739,7 @@ def page_team(ctx):
         ("Visit completion", pct(avg_comp), chip(0, " pts"), None),
         ("Order conversion", pct(avg_conv), chip(0, " pts"), None),
     ])
-    body = [[html.escape(r["name"]), r["territory"], egp(r["revenue"]),
+    body = [[html.escape(r["name"]), r["territory"], eur(r["revenue"]),
              progress(r["target_pct"]), pct(r["target_pct"]),
              f'{r["completed"]}/{r["planned"]}', pct(r["completion"]),
              pct(r["conversion"]), r["outlets"]] for r in rows[:14]]
@@ -761,9 +763,9 @@ def page_products(ctx):
         ("Top category", html.escape(cats[0]["name"]) if cats else "—",
          chip(0, " pts"), None),
     ])
-    cat_body = [[r["name"], egp(r["revenue"]), num(r["units"]),
+    cat_body = [[r["name"], eur(r["revenue"]), num(r["units"]),
                  pct(r["margin"]), r["skus"]] for r in cats]
-    products = [[html.escape(r["name"]), r["category"], egp(r["revenue"]),
+    products = [[html.escape(r["name"]), r["category"], eur(r["revenue"]),
                  num(r["units"]), pct(r["margin"])]
                 for r in ctx["q"]("top_products")]
     donut_rows = [(r["name"], r["revenue"]) for r in cats]
@@ -785,8 +787,8 @@ def page_market(ctx):
     kpis = kpi_row([
         ("Market share", pct(k["share"]),
          chip(k["share"] - k["share_prev"], " pts"), None),
-        ("Market size", egp(market_size), chip(0), None),
-        ("Our sales", egp(k["revenue"]),
+        ("Market size", eur(market_size), chip(0), None),
+        ("Our sales", eur(k["revenue"]),
          chip(delta_pct(k["revenue"], k["revenue_prev"])), None),
         ("Strongest category", html.escape(by_cat[0]["name"]) if by_cat else "—",
          chip(0, " pts"), None),
@@ -794,7 +796,7 @@ def page_market(ctx):
     chart = line_chart([("Share %", "#14532d",
                          [r["share"] for r in monthly], False)],
                         fmt=lambda v: f"{v:.0f}%")
-    body = [[r["name"], egp(r["revenue"]), egp(r["market_value"]),
+    body = [[r["name"], eur(r["revenue"]), eur(r["market_value"]),
              progress(r["share"] * 6), pct(r["share"])] for r in by_cat]
     share_bars = [(r["name"], r["share"]) for r in by_cat]
     return (_hero(ctx, "Market position") + kpis + '<div class="grid row-2">'
@@ -810,14 +812,14 @@ def page_customers(ctx):
     kpis = kpi_row([
         ("Outlets", num(c["outlets"]), chip(0), None),
         ("Active outlets", num(c["active_outlets"]), chip(0), None),
-        ("Sales / outlet", egp(c["revenue_per_outlet"]), chip(0), None),
+        ("Sales / outlet", eur(c["revenue_per_outlet"]), chip(0), None),
         ("At-risk outlets", num(c["at_risk"]), chip(0, "", invert=True), None),
     ])
     types = [(r["name"], r["revenue"]) for r in ctx["q"]("customer_by_type")]
     segments = [(f'Segment {r["name"]}', r["revenue"])
                 for r in ctx["q"]("customer_by_segment")]
     body = [[html.escape(r["name"]), r["type"], r["segment"], r["territory"],
-             egp(r["revenue"]), r["orders"]] for r in ctx["q"]("top_customers")]
+             eur(r["revenue"]), r["orders"]] for r in ctx["q"]("top_customers")]
     return (_hero(ctx, "Customers against target") + kpis
             + '<div class="grid row-2">' + bars_card("Sales by outlet type", types)
             + f'<section class="card"><h3>Sales by segment</h3>{donut(segments)}</section>'
@@ -858,7 +860,7 @@ def page_visits(ctx):
 def page_stock(ctx):
     s = ctx["q"]("stock_kpis")[0]
     kpis = kpi_row([
-        ("Stock value", egp(s["stock_value"]), chip(0), None),
+        ("Stock value", eur(s["stock_value"]), chip(0), None),
         ("Low stock lines", num(s["low"]), chip(0, "", invert=True), None),
         ("Excess lines", num(s["excess"]), chip(0, "", invert=True), None),
         ("Expiry-risk cases", num(s["expiry_cases"]), chip(0, "", invert=True), None),
@@ -887,10 +889,10 @@ def page_finance(ctx):
     f = ctx["q"]("finance_kpis")[0]
     monthly = ctx["q"]("finance_monthly")
     kpis = kpi_row([
-        ("Revenue", egp(f["revenue"]), chip(0), None),
-        ("Gross profit", egp(f["gross_profit"]), chip(0), None),
+        ("Revenue", eur(f["revenue"]), chip(0), None),
+        ("Gross profit", eur(f["gross_profit"]), chip(0), None),
         ("Gross margin", pct(f["gross_margin"]), chip(0, " pts"), None),
-        ("Operating expenses", egp(f["opex"]), chip(0, "", invert=True), None),
+        ("Operating expenses", eur(f["opex"]), chip(0, "", invert=True), None),
         ("Net margin", pct(f["net_margin"]), chip(0, " pts"), None),
     ])
     chart = line_chart([
@@ -899,8 +901,8 @@ def page_finance(ctx):
     ])
     expenses = [("Logistics", f["logistics"]), ("Salaries", f["salaries"]),
                 ("Marketing", f["marketing"]), ("Overhead", f["overhead"])]
-    body = [[r["name"], egp(r["revenue"]), egp(r["gross_profit"]), egp(r["opex"]),
-             egp(r["net_profit"]), pct(r["net_margin"])]
+    body = [[r["name"], eur(r["revenue"]), eur(r["gross_profit"]), eur(r["opex"]),
+             eur(r["net_profit"]), pct(r["net_margin"])]
             for r in ctx["q"]("finance_by_territory")]
     return (_hero(ctx, "Finance against target") + kpis
             + '<div class="grid row-2">'
@@ -923,8 +925,8 @@ def page_marketing(ctx):
         attributed[r["month"] - 1] = r["attributed"]
     kpis = kpi_row([
         ("Campaigns", num(m["campaigns"]), chip(0), None),
-        ("Spend", egp(m["spend"]), chip(0, "", invert=True), None),
-        ("Attributed sales", egp(m["attributed"]), chip(0), None),
+        ("Spend", eur(m["spend"]), chip(0, "", invert=True), None),
+        ("Attributed sales", eur(m["attributed"]), chip(0), None),
         ("ROI", f'{m["roi"]:.1f}×' if m["roi"] else "—", chip(0, "×"), None),
         ("Outlets reached", num(m["outlets_reached"]), chip(0), None),
     ])
@@ -934,7 +936,7 @@ def page_marketing(ctx):
     ])
     cats = [(r["name"], r["spend"]) for r in ctx["q"]("marketing_by_category")]
     body = [[html.escape(r["name"]), r["month"], r["territory"], r["category"],
-             r["channel"], egp(r["spend"]), egp(r["attributed_revenue"]),
+             r["channel"], eur(r["spend"]), eur(r["attributed_revenue"]),
              f'{r["roi"]:.1f}×'] for r in ctx["q"]("campaign_table")]
     return (_hero(ctx, "Marketing performance") + kpis
             + '<div class="grid row-2">'
@@ -952,16 +954,16 @@ def page_plan(ctx):
     pct_att = 100 * h["revenue"] / h["target"] if h["target"] else 0
     kpis = kpi_row([
         ("Attainment", pct(pct_att), chip(0, " pts"), None),
-        ("Gap to target", egp(h["revenue"] - h["target"]), chip(0), None),
-        ("Avg. last 3 months", egp(forecast["avg_last_3_months"]), chip(0), None),
-        ("Forecast next month", egp(forecast["forecast_next_month"]), chip(0), None),
+        ("Gap to target", eur(h["revenue"] - h["target"]), chip(0), None),
+        ("Avg. last 3 months", eur(forecast["avg_last_3_months"]), chip(0), None),
+        ("Forecast next month", eur(forecast["forecast_next_month"]), chip(0), None),
     ])
     terr_rows = ctx["q"]("territory_table")
-    terr_body = [[r["name"], egp(r["revenue"]), egp(r["target"]),
+    terr_body = [[r["name"], eur(r["revenue"]), eur(r["target"]),
                   progress(r["target_pct"]), pct(r["target_pct"]),
-                  egp(r["revenue"] - r["target"])] for r in terr_rows]
-    cat_body = [[r["name"], egp(r["revenue"]), egp(r["target"]),
-                 progress(r["target_pct"]), pct(r["target_pct"]), egp(r["gap"])]
+                  eur(r["revenue"] - r["target"])] for r in terr_rows]
+    cat_body = [[r["name"], eur(r["revenue"]), eur(r["target"]),
+                 progress(r["target_pct"]), pct(r["target_pct"]), eur(r["gap"])]
                 for r in ctx["q"]("plan_by_category")]
     return (_hero(ctx, "Plan & forecast") + kpis
             + '<div class="grid row-2">'
@@ -1118,9 +1120,9 @@ if __name__ == "__main__":
             # every sidebar link present on every page
             for other, _, _, _ in PAGES:
                 assert f'href="/{other}' in page or (other == "home" and 'href="/' in page), (slug, other)
-        filtered = render(page="sales", territory="Cairo",
+        filtered = render(page="sales", territory="Île-de-France",
                           category="Soft Drinks", period="3m")
-        assert "Cairo" in filtered
+        assert "Île-de-France" in filtered
         print("OK —", counts, f"all {len(PAGES)} pages render, sidebar links verified")
     else:
         print("Velora Distribution → http://localhost:8000  (Ctrl+C to stop)")

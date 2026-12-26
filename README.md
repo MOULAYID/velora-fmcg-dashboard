@@ -20,9 +20,10 @@ leaderboard), built with **only Python and SQL** — standard library
 
 **FMCG route-to-market distribution**: a fictional beverage & snacks
 distributor ("Velora") selling 48 SKUs in 6 categories to 630 outlets
-(supermarkets, convenience stores, cafés, kiosks, restaurants) across
-6 Egyptian territories (Cairo, Delta, Alexandria, Giza, Canal,
-Upper Egypt), Jan 2025 – Dec 2026.
+(supermarkets, convenience stores, cafés, bakeries, restaurants) across
+6 French regions (Île-de-France, Auvergne-Rhône-Alpes,
+Provence-Alpes-Côte d'Azur, Occitanie, Hauts-de-France,
+Nouvelle-Aquitaine), Jan 2025 – Dec 2026. Amounts in EUR.
 
 Demo data is synthetic but realistic and deterministically seeded:
 25,518 orders, 86,187 order lines, 58,032 rep visits, monthly stock

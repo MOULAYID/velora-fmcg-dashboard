@@ -22,7 +22,7 @@ CREATE TABLE dim_product (
     brand       TEXT NOT NULL,
     category_id INTEGER NOT NULL REFERENCES dim_category (category_id),
     pack        TEXT NOT NULL,
-    list_price  REAL NOT NULL,   -- EGP per case
+    list_price  REAL NOT NULL,   -- EUR per case
     unit_cost   REAL NOT NULL
 );
 
@@ -37,7 +37,7 @@ CREATE TABLE dim_rep (
 CREATE TABLE dim_customer (
     customer_id  INTEGER PRIMARY KEY,
     name         TEXT NOT NULL,
-    type         TEXT NOT NULL,  -- Supermarket / Convenience / Café / Kiosk / Restaurant
+    type         TEXT NOT NULL,  -- Supermarket / Convenience / Café / Bakery / Restaurant
     segment      TEXT NOT NULL,  -- A / B / C
     territory_id INTEGER NOT NULL REFERENCES dim_territory (territory_id),
     rep_id       INTEGER NOT NULL REFERENCES dim_rep (rep_id)
@@ -55,7 +55,7 @@ CREATE TABLE fact_order (
     customer_id  INTEGER NOT NULL REFERENCES dim_customer (customer_id),
     rep_id       INTEGER NOT NULL REFERENCES dim_rep (rep_id),
     territory_id INTEGER NOT NULL REFERENCES dim_territory (territory_id),
-    channel      TEXT NOT NULL,  -- Rep visit / Phone / WhatsApp / Distributor
+    channel      TEXT NOT NULL,  -- Rep visit / Phone / Online / Distributor
     status       TEXT NOT NULL   -- Delivered / Partial / Returned
 );
 
@@ -96,7 +96,7 @@ CREATE TABLE fact_market (
     month         TEXT NOT NULL,
     territory_id  INTEGER NOT NULL REFERENCES dim_territory (territory_id),
     category_id   INTEGER NOT NULL REFERENCES dim_category (category_id),
-    market_value  REAL NOT NULL,  -- total category market, EGP
+    market_value  REAL NOT NULL,  -- total category market, EUR
     PRIMARY KEY (month, territory_id, category_id)
 );
 
