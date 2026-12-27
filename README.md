@@ -8,7 +8,7 @@
 
 **13-page FMCG route-to-market dashboard. Every sidebar item is a real
 page, every figure is a named SQL query, and the whole app is Python
-standard library only — no packages, no JavaScript.**
+standard library only — no packages, and the app itself uses no JavaScript.**
 
 A multi-page data dashboard inspired by the "Synaptic Analysis" UI/UX
 (dark-green sidebar with gold active pill, sage background, cream cards,
@@ -60,7 +60,10 @@ Year to date / 12 months) re-run the SQL server-side.
   (CTEs, conditional aggregation, YoY windows, joins across facts).
 - `app.py` — seeds the SQLite database on first run (`velora.db`),
   renders pages and SVG charts from SQL result sets, serves them.
-- `docs/` — static HTML snapshot of all 13 pages.
+- `docs/` — static HTML snapshot of all 13 pages for GitHub Pages.
+  Every territory × category × period combination is pre-rendered by the
+  same SQL-backed `render()` and embedded (gzip) in each page, so the
+  filters work on a static host with no backend.
 
 ## Run
 

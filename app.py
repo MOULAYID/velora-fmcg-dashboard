@@ -15,7 +15,10 @@ Run:      python3 app.py             -> http://localhost:8000
 Check:    python3 app.py --check     -> build DB, render all 13 pages
 Snapshot: python3 app.py --snapshot  -> static HTML for all pages in docs/
 """
+import base64
+import gzip
 import html
+import json
 import math
 import random
 import sqlite3
@@ -295,6 +298,7 @@ def load_queries() -> dict:
 
 QUERIES = load_queries()
 _stats = {}
+_Q_CACHE = {}
 
 
 def get_conn(rebuild: bool = False) -> sqlite3.Connection:
@@ -505,8 +509,10 @@ body{background:linear-gradient(135deg,#aebfa5,#d7e0cd 55%,#b6c6ab);padding:18px
 .shell{display:grid;grid-template-columns:182px 1fr;gap:18px;max-width:1480px;margin:auto;
  background:rgba(240,244,233,.55);border-radius:26px;padding:14px;box-shadow:0 18px 50px rgba(20,50,35,.25)}
 .sidebar{background:linear-gradient(180deg,#0a2e29,#0d3a31);border-radius:20px;color:#dce8dc;padding:22px 14px}
-.logo{font-family:Georgia,serif;font-weight:700;letter-spacing:2px;font-size:18px;line-height:1.3;
- color:#fff;border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:16px;margin:2px 8px 16px}
+.logo{font-family:Georgia,serif;font-weight:700;color:#fff;text-align:center;
+ border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:16px;margin:2px 8px 16px}
+.logo .l1{display:block;font-size:21px;letter-spacing:6px;margin-right:-6px;line-height:1.25}
+.logo .l2{display:block;font-size:11px;letter-spacing:3.2px;margin-right:-3.2px;line-height:1.5;color:#e9cf8a}
 .nav a{display:flex;gap:11px;align-items:center;color:#cfe0d2;text-decoration:none;
  padding:9px 14px;border-radius:24px;font-size:15px;margin:2px 0}
 .nav a.active{background:linear-gradient(90deg,#e9cf8a,#d9b45f);color:#17352b;font-weight:700}
@@ -1002,9 +1008,13 @@ def render(page="overview", territory="All", category="All",
                   prev_start_month=prev_start[:7], prev_end_month=prev_end[:7],
                   year=YEAR, prev_year=PREV_YEAR)
     conn = get_conn()
+    cache_key = tuple(sorted(params.items()))
 
     def q(name):
-        return conn.execute(QUERIES[name], params).fetchall()
+        key = (name, cache_key)
+        if key not in _Q_CACHE:
+            _Q_CACHE[key] = conn.execute(QUERIES[name], params).fetchall()
+        return _Q_CACHE[key]
 
     territories = [r["name"] for r in q("territories")]
     categories = [r["name"] for r in q("categories")]
@@ -1025,7 +1035,6 @@ def render(page="overview", territory="All", category="All",
     ctx = {"q": q, "link": link, "hero": q("hero")[0], "kpis": q("kpis")[0],
            "monthly_kpis": q("monthly_kpis"), "monthly_sales": q("monthly_sales")}
     body = PAGE_BUILDERS[page](ctx)
-    conn.close()
 
     nav = "".join(
         f'<a href="{link(slug, keep_filters=True)}" '
@@ -1042,12 +1051,18 @@ def render(page="overview", territory="All", category="All",
         category_filter = (f'<div class="filter"><label>Category</label>'
                            f'<select name="category">{options(categories, category)}'
                            f'</select></div>')
-    pills = "".join(
-        f'<a class="{"active" if k == period else ""}" '
-        f'href="{"/" if page == "home" else "/" + page}'
-        f'?territory={quote_plus(territory)}&category={quote_plus(category)}'
-        f'&period={k}">{label}</a>'
-        for k, (label, *_rest) in PERIODS.items()) if not static else ""
+    if static:
+        pills = "".join(
+            f'<a class="{"active" if k == period else ""}" href="#" '
+            f'data-period="{k}">{label}</a>'
+            for k, (label, *_rest) in PERIODS.items())
+    else:
+        pills = "".join(
+            f'<a class="{"active" if k == period else ""}" '
+            f'href="{"/" if page == "home" else "/" + page}'
+            f'?territory={quote_plus(territory)}&category={quote_plus(category)}'
+            f'&period={k}">{label}</a>'
+            for k, (label, *_rest) in PERIODS.items())
     action = "index.html" if page == "home" else f"{page}.html" if static else f"/{page}"
 
     return f"""<!DOCTYPE html>
@@ -1055,7 +1070,7 @@ def render(page="overview", territory="All", category="All",
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velora Distribution — {PAGE_LABEL[page]}</title><style>{CSS}</style></head>
 <body><div class="shell">
-<aside class="sidebar"><div class="logo">VELORA<br>DISTRIBUTION</div>
+<aside class="sidebar"><div class="logo"><span class="l1">VELORA</span><span class="l2">DISTRIBUTION</span></div>
 <nav class="nav">{nav}</nav></aside>
 <main>
   <form class="topbar" method="get" action="{action}">
@@ -1069,9 +1084,78 @@ def render(page="overview", territory="All", category="All",
   </form>
   {body}
   <p class="foot">Demo data (synthetic, seeded) · Every figure computed by SQL
-  (queries.sql) on a SQLite relational schema · Python only — no JavaScript,
-  no third-party packages.</p>
+  (queries.sql) on a SQLite relational schema · {"Static snapshot: every territory × category × period combination pre-rendered by Python + SQL." if static else "Python only — no JavaScript, no third-party packages."}</p>
 </main></div></body></html>"""
+
+
+# ------------------------------------------------------- static snapshot ----
+STATIC_JS = """
+<script>
+const B64 = "__BLOB__";
+let FRAGS = null;
+const state = {territory: "All", category: "All", period: "month"};
+function key() { return state.territory + "|" + state.category + "|" + state.period; }
+function bind() {
+  const form = document.querySelector("form.topbar");
+  if (!form) return;
+  form.addEventListener("submit", e => { e.preventDefault(); readForm(); apply(); });
+  form.querySelectorAll("select").forEach(sel =>
+    sel.addEventListener("change", () => { readForm(); apply(); }));
+  form.querySelectorAll(".pills a").forEach(a =>
+    a.addEventListener("click", e => {
+      e.preventDefault(); state.period = a.dataset.period; apply();
+    }));
+}
+function readForm() {
+  const t = document.querySelector('select[name="territory"]');
+  const c = document.querySelector('select[name="category"]');
+  if (t) state.territory = t.value;
+  if (c) state.category = c.value;
+}
+function apply() {
+  if (!FRAGS) return;
+  if (!(key() in FRAGS)) { state.territory = "All"; state.category = "All"; }
+  document.querySelector("main").innerHTML = FRAGS[key()];
+  bind();
+  const qs = new URLSearchParams(state).toString();
+  history.replaceState(null, "", location.pathname + "?" + qs);
+  document.querySelectorAll(".nav a").forEach(a => {
+    a.href = a.pathname.split("/").pop() + "?" + qs;
+  });
+}
+(async () => {
+  const bytes = Uint8Array.from(atob(B64), ch => ch.charCodeAt(0));
+  const stream = new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  FRAGS = JSON.parse(await new Response(stream).text());
+  const qs = new URLSearchParams(location.search);
+  for (const k of ["territory", "category", "period"])
+    if (qs.get(k)) state[k] = qs.get(k);
+  apply();
+})();
+</script>"""
+
+
+def static_page(page: str) -> str:
+    """One self-contained HTML file whose territory/category/period filters
+    work on a static host: every combination is pre-rendered by the same
+    SQL-backed render() and swapped in by a small script."""
+    territories = ["All"] + [t[0] for t in TERRITORIES]
+    categories = (["All"] + [c[0] for c in CATEGORIES]
+                  if PAGE_CATEGORY[page] else ["All"])
+    frags = {}
+    for territory in territories:
+        for category in categories:
+            for period in PERIODS:
+                doc = render(page=page, territory=territory,
+                             category=category, period=period, static=True)
+                frags[f"{territory}|{category}|{period}"] = \
+                    doc.split("<main>", 1)[1].rsplit("</main>", 1)[0]
+    blob = base64.b64encode(
+        gzip.compress(json.dumps(frags).encode("utf-8"), 9)).decode()
+    doc = render(page=page, static=True)
+    return doc.replace("</body>", STATIC_JS.replace("__BLOB__", blob)
+                       + "</body>")
 
 
 # ------------------------------------------------------------------ server ----
@@ -1105,8 +1189,7 @@ if __name__ == "__main__":
         site.mkdir(exist_ok=True)
         for slug, label, _, _ in PAGES:
             name = "index.html" if slug == "home" else f"{slug}.html"
-            (site / name).write_text(render(page=slug, static=True),
-                                     encoding="utf-8")
+            (site / name).write_text(static_page(slug), encoding="utf-8")
             print("Wrote", site / name)
     elif "--check" in sys.argv:
         conn = get_conn()
