@@ -16,6 +16,11 @@ hero target ring, KPI sparklines, territory bars, category donut, rep
 leaderboard), built with **only Python and SQL** — standard library
 (`sqlite3`, `http.server`), zero third-party packages, zero JavaScript.
 
+![Velora Distribution — Overview](velora-overview.png)
+
+**Live demo:** https://moulayid.github.io/velora-fmcg-dashboard/ — try the
+territory, category and period filters.
+
 ## Topic & dataset
 
 **FMCG route-to-market distribution**: a fictional beverage & snacks
