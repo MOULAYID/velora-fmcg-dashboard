@@ -1079,7 +1079,7 @@ def render(page="overview", territory="All", category="All",
       <select name="territory">{options(territories, territory)}</select></div>
     {category_filter}
     <input type="hidden" name="period" value="{period}">
-    <button class="apply" type="submit">Apply</button>
+    {"" if static else '<button class="apply" type="submit">Apply</button>'}
     <div class="pills">{pills}</div>
   </form>
   {body}
